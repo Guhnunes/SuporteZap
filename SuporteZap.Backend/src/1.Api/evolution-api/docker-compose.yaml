@@ -1,0 +1,78 @@
+version: '3.9'
+
+services:
+  # 1. A APLICAÇÃO (Evolution API)
+  evolution_api:
+    image: atendai/evolution-api:v2.2.3
+    container_name: evolution_api
+    restart: always
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - evolution-net
+    volumes:
+      - evolution_instances:/evolution/instances
+
+  # 2. O BANCO DE DADOS (PostgreSQL)
+  postgres:
+    image: postgres:15
+    container_name: postgres
+    restart: always
+    command: ["postgres", "-c", "max_connections=1000"]
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=PASSWORD
+      - POSTGRES_DB=evolution
+    ports:
+      - "5432:5432"
+    networks:
+      - evolution-net
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # 3. O PAINEL DO BANCO (pgAdmin)
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: pgadmin
+    restart: always
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@admin.com
+      - PGADMIN_DEFAULT_PASSWORD=PASSWORD  
+    ports:
+      - "4000:80"
+    depends_on:
+      - postgres
+    networks:
+      - evolution-net
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+
+  # 4. O CACHE (Redis)
+  redis:
+    image: redis:latest
+    container_name: redis
+    restart: always
+    command: redis-server --port 6379 --appendonly yes
+    ports:
+      - "6379:6379"
+    networks:
+      - evolution-net
+    volumes:
+      - evolution_redis:/data
+
+# DECLARAÇÃO DOS DISCOS (Volumes)
+volumes:
+  evolution_instances:
+  postgres_data:
+  pgadmin_data:
+  evolution_redis:
+
+# DECLARAÇÃO DA REDE
+networks:
+  evolution-net:
+    driver: bridge

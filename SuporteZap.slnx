@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/SuporteZap.Backend/" />
+  <Folder Name="/SuporteZap.Backend/src/" />
+  <Folder Name="/SuporteZap.Backend/src/1.Api/">
+    <Project Path="SuporteZap.Backend/src/1.Api/SuporteZap.Api.csproj" />
+  </Folder>
+  <Folder Name="/SuporteZap.Backend/src/2.Domain/">
+    <Project Path="SuporteZap.Backend/src/2.Domain/SuporteZap.Domain.csproj" />
+  </Folder>
+  <Folder Name="/SuporteZap.Backend/src/3.Application/">
+    <Project Path="SuporteZap.Backend/src/3.Application/SuporteZap.Application.csproj" />
+  </Folder>
+  <Folder Name="/SuporteZap.Backend/src/4.Infrastructure/">
+    <Project Path="SuporteZap.Backend/src/4.Infrastructure/SuporteZap.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/SuporteZap.Backend/src/5.CrossCutting/">
+    <Project Path="SuporteZap.Backend/src/5.CrossCutting/SuporteZap.CrossCutting.csproj" />
+  </Folder>
+</Solution>
