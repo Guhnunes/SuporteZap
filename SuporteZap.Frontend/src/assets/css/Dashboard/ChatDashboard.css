@@ -1,0 +1,123 @@
+/* src/components/Dashboard/ChatDashboard.css */
+.dashboard-container {
+  display: flex;
+  height: 100vh;
+  background-color: #070d0b; /* Fundo principal ultra dark */
+  font-family: 'Inter', sans-serif;
+  overflow: hidden;
+}
+
+.main-chat-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+/* Box do mock do chat flutuante */
+.mock-chat-window {
+  width: 260px;
+  height: 180px;
+  background-color: #0b1411;
+  border: 1px solid #162620;
+  border-radius: 16px;
+  position: relative;
+  margin-bottom: 40px;
+  padding: 15px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+}
+
+.mock-bubble {
+  height: 25px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  width: 70%;
+}
+
+.mock-bubble.left {
+  background-color: #12221c;
+  float: left;
+  clear: both;
+}
+
+.mock-bubble.right {
+  border: 1px solid #1c352b;
+  float: right;
+  clear: both;
+}
+
+/* Ícone verde flutuante do NexChat */
+.floating-icon-badge {
+  position: absolute;
+  bottom: -15px;
+  right: -15px;
+  background-color: #10b981;
+  width: 60px;
+  height: 60px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4);
+}
+
+.dashboard-title {
+  color: #ffffff;
+  font-size: 36px;
+  font-weight: 700;
+  margin-bottom: 15px;
+}
+
+.dashboard-title span {
+  color: #10b981;
+}
+
+.dashboard-subtitle {
+  color: #63806a;
+  max-width: 500px;
+  font-size: 15px;
+  line-height: 1.6;
+  margin-bottom: 35px;
+}
+
+.actions-row {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.download-windows-btn {
+  background-color: #10b981;
+  color: #050b08;
+  border: none;
+  border-radius: 25px;
+  padding: 14px 28px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.beta-version-badge {
+  background-color: rgba(18, 34, 28, 0.6);
+  border: 1px solid #1c352b;
+  color: #10b981;
+  padding: 12px 24px;
+  border-radius: 25px;
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.version-footer {
+  color: #3b5243;
+  font-size: 12px;
+  margin-top: 15px;
+}

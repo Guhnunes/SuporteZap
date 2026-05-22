@@ -1,8 +1,9 @@
-import Login from './Login'
+import ChatDashboard from './Dashboard/ChatDashboard';
+import Login from './Login/Login';
 
 function App() {
   return (
-    <Login />
+    <ChatDashboard />
   )
 }
 

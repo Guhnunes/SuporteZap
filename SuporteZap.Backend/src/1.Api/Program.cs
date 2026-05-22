@@ -47,6 +47,9 @@ app.UseCors("ReactApp");
 // 3. ROTAS DA API (MINIMAL APIs)
 // ==========================================
 
+// Variável global ou constante para garantir que todo o projeto use a mesma instância
+const string NomeInstanciaZap = "gustavo"; 
+
 // Rota antiga do monitor de status do WhatsApp
 app.MapGet("/api/whatsapp/status", async ([FromServices] IWhatsAppService whatsAppService) =>
 {
@@ -60,55 +63,47 @@ app.MapGet("/api/whatsapp/status", async ([FromServices] IWhatsAppService whatsA
 })
 .WithName("GetWhatsAppStatus");
 
-
-// 🔥 ROTA NOVA: CADASTRO DE USUÁRIO (REGISTER)
-app.MapPost("/api/auth/register", async ([FromBody] RegisterRequest request, [FromServices] ApplicationDbContext db) =>
+// BUSCAR CHATS DIRETAMENTE DA EVOLUTION API
+app.MapGet("/api/whatsapp/chats", async ([FromServices] IWhatsAppService whatsAppService) =>
 {
-    // 1. Valida se o usuário já existe
-    var userExists = await db.Users.AnyAsync(u => u.Email == request.Email.ToLower().Trim());
-    if (userExists)
+    try
     {
-        return Results.BadRequest(new { message = "Este e-mail já está cadastrado." });
+        var jsonResult = await whatsAppService.GetChatsAsync(NomeInstanciaZap);
+        
+        // Retorna com status 200 garantindo o cabeçalho de aplicação JSON
+        return Results.Content(jsonResult, "application/json");
     }
+    catch (Exception ex)
+    {
+        return Results.Problem($"Erro interno no Servidor C#: {ex.Message}");
+    }
+})
+.WithName("GetChats");
 
-    // 2. Criptografa a senha usando BCrypt
-    string passwordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
-
-    // 3. Cria a entidade do Domínio e salva no banco
-    var newUser = new User(request.Name, request.Email, passwordHash);
-    db.Users.Add(newUser);
-    await db.SaveChangesAsync();
-
-    return Results.Ok(new { message = "Usuário criado com sucesso!" });
-});
-
-
-// 🔥 ROTA NOVA: LOGIN DE USUÁRIO (AUTENTICAÇÃO)
-app.MapPost("/api/auth/login", async ([FromBody] LoginRequest request, [FromServices] ApplicationDbContext db) =>
+// ENVIAR MENSAGEM VIA EVOLUTION API
+app.MapPost("/api/whatsapp/chats/send", async ([FromBody] SendMessageRequest request, [FromServices] IWhatsAppService whatsAppService) =>
 {
-    // 1. Busca o usuário pelo e-mail
-    var user = await db.Users.FirstOrDefaultAsync(u => u.Email == request.Email.ToLower().Trim());
-    if (user == null)
-    {
-        return Results.BadRequest(new { message = "E-mail ou senha incorretos." });
-    }
+    var sucesso = await whatsAppService.SendTextMessageAsync(NomeInstanciaZap, request.ToJid, request.Text);
+    
+    if (!sucesso)
+        return Results.BadRequest(new { message = "Falha ao enviar mensagem via Evolution API." });
+        
+    return Results.Ok(new { message = "Mensagem enviada com sucesso!" });
+})
+.WithName("SendMessage");
 
-    // 2. Verifica se a senha bate com o Hash criptografado no banco
-    bool isPasswordValid = BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash);
-    if (!isPasswordValid)
-    {
-        return Results.BadRequest(new { message = "E-mail ou senha incorretos." });
-    }
-
-    // 3. Login com sucesso (depois podemos gerar um Token JWT aqui)
-    return Results.Ok(new { 
-        message = "Login realizado com sucesso!", 
-        user = new { id = user.Id, email = user.Email, name = user.Name, isActive = user.IsActive, isAdmin = user.IsAdmin } 
-    });
-});
+// BUSCAR MENSAGENS DIRETAMENTE DA EVOLUTION API (Histórico corrigido para repassar os parâmetros)
+app.MapGet("/api/whatsapp/chats/{contactJid}/messages", async (string contactJid, [FromServices] IWhatsAppService whatsAppService) =>
+{
+    // O contactJid chega do React (ex: 5511999999999@s.whatsapp.net) e é repassado ao serviço
+    var jsonResult = await whatsAppService.GetChatMessagesAsync(NomeInstanciaZap, contactJid);
+    return Results.Content(jsonResult, "application/json");
+})
+.WithName("GetChatMessages");
 
 app.Run();
 
 // Modelo de dados de entrada para o Login/Cadastro
 public record RegisterRequest(string Name, string Email, string Password);
 public record LoginRequest(string Email, string Password);
+public record SendMessageRequest(string ToJid, string Text);
