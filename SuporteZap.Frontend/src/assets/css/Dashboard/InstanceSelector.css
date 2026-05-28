@@ -1,0 +1,102 @@
+.selector-container {
+  padding: 40px;
+  background-color: #0b1411;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: sans-serif;
+}
+
+.selector-card {
+  background-color: #12221c;
+  border: 1px solid #1c352b;
+  padding: 30px;
+  border-radius: 16px;
+  max-width: 600px;
+  width: 100%;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  text-align: center;
+}
+
+.selector-card h2 {
+  color: #10b981;
+  margin: 0 0 8px 0;
+}
+
+.selector-subtitle {
+  color: #63806a;
+  font-size: 14px;
+  margin: 0 0 24px 0;
+}
+
+.instances-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.instance-item-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #0b1411;
+  border: 1px solid #1c352b;
+  padding: 16px;
+  border-radius: 12px;
+  transition: border-color 0.2s;
+}
+
+.instance-item-card:hover {
+  border-color: #10b98140;
+}
+
+.instance-item-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.instance-item-name {
+  color: #fff;
+  font-weight: bold;
+  font-size: 16px;
+  text-transform: capitalize;
+}
+
+.status-pill {
+  font-size: 12px;
+  font-weight: bold;
+  padding: 2px 8px;
+  border-radius: 12px;
+}
+
+.status-pill.connected {
+  color: #10b981;
+}
+
+.status-pill.disconnected {
+  color: #ef4444;
+}
+
+.btn-select-instance {
+  background-color: #10b981;
+  color: #050b08;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-select-instance:hover:not(:disabled) {
+  background-color: #059669;
+}
+
+.btn-select-instance:disabled {
+  background-color: #1c352b;
+  color: #63806a;
+  cursor: not-allowed;
+}

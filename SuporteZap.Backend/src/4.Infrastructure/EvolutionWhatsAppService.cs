@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Net.Http;
+using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -27,21 +29,23 @@ namespace SuporteZap.Infrastructure
         }
 
         // 1. BUSCAR HISTÓRICO DE MENSAGENS (POST com Instância na URL + Payload v2)
+        // 1. BUSCAR HISTÓRICO DE MENSAGENS (Filtragem Estrita por Chat para evitar vazamento de Grupo)
         public async Task<string> GetChatMessagesAsync(string instanceName, string contactJid)
         {
             try
             {
-                // 🔥 Rota correta v2.2.3: Instância inserida diretamente no caminho da URL
+                // Mudamos para a rota oficial de query de mensagens da v2
                 var endpoint = $"chat/findMessages/{instanceName}";
                 
-                // Na v2, a paginação e os filtros de busca vão no corpo do POST
+                // Forçamos a Evolution a buscar estritamente mensagens onde o canal de conversa 
+                // seja o JID selecionado, isolando do histórico global da conta
                 var payload = new
                 {
                     where = new
                     {
                         remoteJid = contactJid
                     },
-                    limit = 30, // Quantidade de mensagens do histórico a buscar
+                    limit = 50, // Aumentamos um pouco o limite para garantir o histórico recente
                     offset = 0
                 };
 
@@ -57,7 +61,12 @@ namespace SuporteZap.Infrastructure
                     return "[]";
                 }
                 
-                return await response.Content.ReadAsStringAsync();
+                var rawResult = await response.Content.ReadAsStringAsync();
+                
+                // Se a API por algum motivo retornar nulo ou vazio, previne quebra
+                if (string.IsNullOrEmpty(rawResult)) return "[]";
+
+                return rawResult;
             }
             catch (Exception ex)
             {
@@ -66,15 +75,13 @@ namespace SuporteZap.Infrastructure
             }
         }
 
-        // 2. BUSCAR CHATS/CONTATOS REAIS (POST com Instância na URL + Payload v2)
+        // 2. BUSCAR CHATS/CONTATOS REAIS COM TRADUÇÃO DE LID AUTOMÁTICA
         public async Task<string> GetChatsAsync(string instanceName)
         {
             try
             {
-                // 🔥 Rota correta v2.2.3: Instância inserida diretamente no caminho da URL
                 var endpoint = $"chat/findChats/{instanceName}";
                 
-                // A Evolution v2 exige as propriedades de limite e filtros estruturadas
                 var payload = new
                 {
                     where = new { },
@@ -87,7 +94,7 @@ namespace SuporteZap.Infrastructure
 
                 var response = await _httpClient.PostAsync(endpoint, content);
                 
-                // Se o cache de chats estiver vazio, faz o pivô automático para a lista de contatos salvos na mesma rota
+                // Se o findChats vier vazio, tenta o findContacts
                 if (response.StatusCode == System.Net.HttpStatusCode.NotFound || response.Content.ReadAsStringAsync().Result.Contains("\"records\":[]"))
                 {
                     endpoint = $"chat/findContacts/{instanceName}";
@@ -101,32 +108,40 @@ namespace SuporteZap.Infrastructure
                     return "[]"; 
                 }
 
-                return await response.Content.ReadAsStringAsync();
+                var rawJson = await response.Content.ReadAsStringAsync();
+
+                // 🔥 NORMALIZAÇÃO SEM RISCO: 
+                // Se a API devolver um Array puro (comum no findContacts), envolvemos num objeto "response.records" 
+                // para o React ler uniformemente, sem fazer nenhuma requisição HTTP extra de tradução.
+                using var doc = JsonDocument.Parse(rawJson);
+                if (doc.RootElement.ValueKind == JsonValueKind.Array)
+                {
+                    var novoPayload = new { response = new { message = "Chats found successfully", records = JsonSerializer.Deserialize<List<object>>(rawJson) } };
+                    return JsonSerializer.Serialize(novoPayload);
+                }
+
+                return rawJson;
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"❌ Falha ao conectar na Evolution v2: {ex.Message}");
+                Console.WriteLine($"❌ Falha ao conectar ou tratar dados na Evolution v2: {ex.Message}");
                 return "[]";
             }
         }
+
         // 3. ENVIAR MENSAGEM DE TEXTO (Padrão v2 Oficial)
         public async Task<bool> SendTextMessageAsync(string instanceName, string toJid, string text)
         {
             try
             {
-                // Rota oficial da v2 para envio de texto
                 var endpoint = $"message/sendText/{instanceName}";
-                
-                // ⚠️ NA V2 O PADRÃO EXIGE: 
-                // - 'number': contendo o número com ou sem o sufixo (vamos mandar limpo por segurança)
-                // - 'text': a string da mensagem
                 string numeroLimpo = toJid.Contains("@") ? toJid.Split('@')[0] : toJid;
 
                 var payload = new
                 {
                     number = numeroLimpo,
                     text = text,
-                    delay = 1200, // Simula digitação por 1.2 segundos (Evita Ban no WhatsApp)
+                    delay = 1200, 
                     linkPreview = true
                 };
 
@@ -136,10 +151,10 @@ namespace SuporteZap.Infrastructure
                 var response = await _httpClient.PostAsync(endpoint, content);
                 
                 if (!response.IsSuccessStatusCode)
-                    {
-                        var erroStr = await response.Content.ReadAsStringAsync();
-                        Console.WriteLine($"❌ Erro Evolution v2.2.3: {erroStr}");
-                    }
+                {
+                    var erroStr = await response.Content.ReadAsStringAsync();
+                    Console.WriteLine($"❌ Erro Evolution v2.2.3: {erroStr}");
+                }
 
                 return response.IsSuccessStatusCode;
             }
@@ -148,6 +163,57 @@ namespace SuporteZap.Infrastructure
                 Console.WriteLine($"❌ Falha de Conexão C# -> Evolution: {ex.Message}");
                 return false;
             }
+        }
+
+        // 4. CONVERSOR DE IDENTIDADE TÉCNICA BLINDADO (@lid -> @s.whatsapp.net)
+        public async Task<string> TraduzirLidParaNumeroReal(string instanceName, string lidJid)
+        {
+            if (!lidJid.Contains("@lid")) return lidJid;
+
+            try
+            {
+                var endpoint = $"chat/findContacts/{instanceName}";
+                var payload = new { where = new { jid = lidJid } };
+
+                var response = await _httpClient.PostAsJsonAsync(endpoint, payload);
+                if (response.IsSuccessStatusCode)
+                {
+                    var resultStr = await response.Content.ReadAsStringAsync();
+                    using var doc = JsonDocument.Parse(resultStr);
+                    
+                    JsonElement recordsProp = default;
+                    bool encontrouRecords = false;
+
+                    // 🔥 PARSER INTELIGENTE NA TRADUÇÃO TAMBÉM: Verifica se a API retornou Array ou Object
+                    if (doc.RootElement.ValueKind == JsonValueKind.Array)
+                    {
+                        recordsProp = doc.RootElement;
+                        encontrouRecords = true;
+                    }
+                    else if (doc.RootElement.ValueKind == JsonValueKind.Object && 
+                             doc.RootElement.TryGetProperty("response", out var resProp) && 
+                             resProp.TryGetProperty("records", out var innerRecords) && 
+                             innerRecords.ValueKind == JsonValueKind.Array)
+                    {
+                        recordsProp = innerRecords;
+                        encontrouRecords = true;
+                    }
+                    
+                    if (encontrouRecords && recordsProp.GetArrayLength() > 0)
+                    {
+                        var primeiroContato = recordsProp[0];
+                        if (primeiroContato.TryGetProperty("id", out var realJid))
+                        {
+                            return realJid.GetString() ?? lidJid;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"⚠️ Falha na tradução interna do JID: {ex.Message}");
+            }
+            return lidJid;
         }
     }
 }

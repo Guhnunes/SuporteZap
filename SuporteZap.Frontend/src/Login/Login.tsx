@@ -2,10 +2,11 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import '../assets/css/Login/Login.css';
-
-const API_URL = 'http://localhost:5000/api/auth';
+import { BACKEND_URL } from '../config';
+import { useNavigate } from 'react-router-dom';
 
 export default function Login() {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<'login' | 'register'>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -18,11 +19,20 @@ export default function Login() {
 
     try {
       if (activeTab === 'login') {
-        const response = await axios.post(`${API_URL}/login`, { email, password });
+        const response = await axios.post(`${BACKEND_URL}/login`, { email, password });
+        
         setMessage({ text: response.data.message, isError: false });
-        console.log('Usuário autenticado:', response.data.user);
+        
+        // 💾 Salva os dados cadastrais do usuário (id, nome, email)
+        localStorage.setItem('user', JSON.stringify(response.data.user));
+        
+        // 🔑 O PULO DO GATO: Salva o token que a PrivateRoute do seu App.tsx exige!
+        localStorage.setItem('token', response.data.token);
+        
+        // Agora o navegador tem a chave e o redirecionamento vai funcionar perfeitamente!
+        navigate('/');
       } else {
-        const response = await axios.post(`${API_URL}/register`, { name, email, password });
+        const response = await axios.post(`${BACKEND_URL}/register`, { name, email, password });
         setMessage({ text: response.data.message, isError: false });
         setName('');
         setActiveTab('login');

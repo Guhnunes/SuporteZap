@@ -1,88 +1,199 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import '../assets/css/Dashboard/Sidebar.css';
 
-// Definimos o que a Sidebar precisa receber agora
 interface SidebarProps {
+  instanceName: string;
   activeChatId: string | null;
   onSelectChat: (id: string) => void;
-  chats: any[]; // Lista de chats reais vinda da API
+  chats: any[]; 
   loadingChats: boolean;
-  onNewChat: (jid: string) => void; // 👈 Mapeado na Interface
+  onNewChat: (jid: string) => void;
+  onDisconnectInstance: () => void;
 }
 
-export default function Sidebar({ activeChatId, onSelectChat, chats, loadingChats, onNewChat }: SidebarProps) {
+// 🔥 Definimos os tipos de filtros disponíveis
+type ChatFilter = 'all' | 'conversas' | 'grupos';
+
+export default function Sidebar({ instanceName, activeChatId, onSelectChat, chats, loadingChats, onNewChat, onDisconnectInstance }: SidebarProps) {
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [agentName, setAgentName] = useState('Agente');
+
+  // 🔥 NOVO: Estado para controlar qual filtro está ativo (Padrão: 'all')
+  const [activeFilter, setActiveFilter] = useState<ChatFilter>('all');
+
+  useEffect(() => {
+    const savedUser = localStorage.getItem('user');
+    if (savedUser) {
+      try {
+        const userObj = JSON.parse(savedUser);
+        const name = userObj.name || userObj.Name || 'Agente';
+        setAgentName(name);
+      } catch (e) {
+        console.error("Erro ao ler o nome do agente do localStorage:", e);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // Deduplicação blindada com Map
+  const chatsUnicosMap = new Map();
+  if (Array.isArray(chats)) {
+    chats.forEach((chat, index) => {
+      const id = chat.remoteJid || chat.id || chat.jid || `sem-id-${index}`;
+      if (!chatsUnicosMap.has(id)) {
+        chatsUnicosMap.set(id, chat);
+      }
+    });
+  }
+  
+  const chatsCompletos = Array.from(chatsUnicosMap.values());
+
+  // 🔥 NOVO: Lógica que filtra os chats em tempo real com base no botão clicado
+  const chatsParaRenderizar = chatsCompletos.filter((chat) => {
+    const id = chat.remoteJid || chat.id || chat.jid || '';
+    
+    // No ecossistema do WhatsApp/Evolution, grupos terminam com "@g.us"
+    const isGroup = id.endsWith('@g.us') || chat.isGroup === true;
+
+    if (activeFilter === 'conversas') return !isGroup; // Esconde grupos
+    if (activeFilter === 'grupos') return isGroup;     // Esconde conversas individuais
+    return true; // Filtro 'all' mostra tudo
+  });
+
   return (
-    <div className="sidebar">
+    <div className="sidebar" ref={dropdownRef}>
+      {/* Cabeçalho da Sidebar */}
       <div className="sidebar-header">
-        <h2>Conversas</h2>
-        <span style={{ color: '#a3b899', cursor: 'pointer' }}>⋮</span>
+        <div className="instance-info-container">
+          <h2 className="instance-title">{agentName}</h2>
+          <span className="instance-status-dot"> ● {instanceName || 'Instância'} - Conectado</span>
+        </div>
+        
+        <span 
+          className={`header-options ${dropdownOpen ? 'active' : ''}`}
+          onClick={() => setDropdownOpen(!dropdownOpen)}
+        >
+          ⋮
+        </span>
+
+        {dropdownOpen && (
+          <div className="dropdown-menu">
+            <button 
+              className="dropdown-item" 
+              onClick={() => {
+                setDropdownOpen(false);
+                onDisconnectInstance();
+              }}
+            >
+              🔄 Trocar Instância
+            </button>
+          </div>
+        )}
       </div>
 
+      {/* Caixa de Busca */}
       <div className="search-box">
-        <span style={{ color: '#63806a' }}>🔍</span>
+        <span>🔍</span>
         <input type="text" placeholder="Buscar conversas..." />
       </div>
 
-      {/* Lista de Conversas Dinâmica */}
-      <div className="chats-list" style={{ flex: 1, overflowY: 'auto' }}>
+      {/* 🔥 NOVO: Div de Filtros em formato de pílula */}
+      {/* <div> dos Filtros Corrigida e Blindada no Sidebar.tsx */}
+<div className="sidebar-filters">
+  <button 
+    className={`filter-badge filter-all ${activeFilter === 'all' ? 'active' : ''}`}
+    onClick={() => setActiveFilter('all')}
+  >
+    Tudo
+  </button>
+  <button 
+    className={`filter-badge filter-conversas ${activeFilter === 'conversas' ? 'active' : ''}`}
+    onClick={() => setActiveFilter('conversas')}
+  >
+    Conversas
+  </button>
+  <button 
+    className={`filter-badge filter-grupos ${activeFilter === 'grupos' ? 'active' : ''}`}
+    onClick={() => setActiveFilter('grupos')}
+  >
+    Grupos
+  </button>
+</div>
+
+      {/* Lista de Conversas */}
+      <div className="chats-list">
         {loadingChats ? (
-          <p style={{ color: '#10b981', textAlign: 'center', fontSize: '14px' }}>Carregando contatos...</p>
-        ) : chats.length === 0 ? (
-          <p style={{ color: '#63806a', textAlign: 'center', fontSize: '14px' }}>Nenhuma conversa ativa.</p>
+          <p className="chats-feedback-text loading">Carregando contatos...</p>
+        ) : chatsParaRenderizar.length === 0 ? (
+          <p className="chats-feedback-text empty">
+            {activeFilter === 'conversas' && "Nenhuma conversa individual ativa."}
+            {activeFilter === 'grupos' && "Nenhum grupo ativo encontrado."}
+            {activeFilter === 'all' && "Nenhuma conversa ativa."}
+          </p>
         ) : (
-          chats.map((chat: any, index: number) => {
-            // 1. Identifica o JID (ID único do WhatsApp)
-            const jid = chat.id || chat.remoteJid || chat.jid || (chat.id && typeof chat.id === 'object' ? chat.id._serialized : null);
-            
-            // Segurança básica: se não houver identificador, pula o registro
-            if (!jid) return null;
+          chatsParaRenderizar.map((chat: any, index: number) => {
+            const jid = chat.remoteJid || chat.id || chat.jid;
+            const idGarantido = jid || `contato-desconhecido-${index}`;
+            const reactKey = `${idGarantido}-${index}`;
+            const nomeIdentificado = chat.pushName || chat.name || chat.verifiedName;
 
-            // 2. 🔥 VARREDURA DE NOME COM SUPORTE A FALLBACK CONTRA NULL (@lid)
-            let name = 
-              chat.name || 
-              chat.pushName || 
-              chat.verifiedName ||
-              chat.profile?.name ||        // Comum na v2 (objeto profile)
-              chat.profile?.pushName || 
-              chat.contact?.name ||        // Comum em rotas de mensagem
-              chat.contact?.pushName;
-
-            // Se o nome continuou nulo (como acontece com IDs técnicos de sincronização)
-            if (!name) {
-              // Corta o JID para pegar apenas o número puro antes do '@' (limpa @lid ou @s.whatsapp.net)
-              name = typeof jid === 'string' ? jid.split('@')[0] : 'Contato';
+            let displayName = "";
+            if (
+              nomeIdentificado && 
+              typeof nomeIdentificado === 'string' && 
+              nomeIdentificado.trim() !== "" && 
+              nomeIdentificado.toLowerCase() !== "null"
+            ) {
+              displayName = nomeIdentificado; 
+            } else {
+              if (typeof idGarantido === 'string') {
+                if (idGarantido.includes("@lid")) {
+                   displayName = "Cliente Desconhecido"; 
+                } else if (idGarantido.includes('@')) {
+                   displayName = idGarantido.split('@')[0]; 
+                } else {
+                   displayName = idGarantido;
+                }
+              } else {
+                displayName = idGarantido;
+              }
             }
             
-            // 3. Extração profunda para o preview da última mensagem
             const preview = 
               chat.msgContent || 
+              chat.message?.conversation || 
               chat.lastMessage?.message?.conversation || 
-              chat.lastMessage?.message?.extendedTextMessage?.text || 
-              "Histórico de conversa";
+              "Conversa ativa";
 
             return (
               <div 
-                key={jid || index} 
-                className={`chat-card ${activeChatId === jid ? 'active-chat' : ''}`}
-                onClick={() => onSelectChat(jid)}
-                style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', borderRadius: '12px', cursor: 'pointer', marginBottom: '4px' }}
+                key={reactKey} 
+                className={`chat-card ${activeChatId === idGarantido ? 'active-chat' : ''}`}
+                onClick={() => onSelectChat(idGarantido)}
               >
-                <div style={{
-                  width: '44px', height: '44px', borderRadius: '50%', 
-                  backgroundColor: '#1e3a8a',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px',
-                  minWidth: '44px'
-                }}>
-                  👤
+                {/* Ícone customizado automático se for Grupo */}
+                <div 
+                  className="avatar-fallback"
+                  style={{ display: chat.profilePicUrl ? 'none' : 'flex' }}
+                >
+                  {(idGarantido.endsWith('@g.us') || chat.isGroup) ? '👥' : '👤'}
                 </div>
-                <div className="chat-info" style={{ flex: 1, textAlign: 'left' }}>
-                  <div className="chat-info-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    {/* Renderiza o nome ou o número limpo sem erros */}
-                    <span className="chat-name" style={{ color: '#fff', fontWeight: '600', fontSize: '14px' }}>{name}</span>
+
+                <div className="chat-info">
+                  <div className="chat-info-header">
+                    <span className="chat-name">{displayName}</span>
                   </div>
-                  <div className="chat-preview" style={{ color: '#a3b899', fontSize: '13px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '180px' }}>
-                    {preview}
-                  </div>
+                  <div className="chat-preview">{preview}</div>
                 </div>
               </div>
             );
@@ -90,13 +201,11 @@ export default function Sidebar({ activeChatId, onSelectChat, chats, loadingChat
         )}
       </div>
 
-      {/* Botão Inferior Nova Mensagem */}
       <button 
         className="new-message-btn"
         onClick={() => {
           const numero = prompt("Digite o número do WhatsApp com o DDD (Ex: 5511999999999):");
           if (numero) {
-            // Formata no padrão exigido pelo WhatsApp e pela Evolution API
             const jidFormatado = numero.includes("@s.whatsapp.net") ? numero : `${numero}@s.whatsapp.net`;
             onNewChat(jidFormatado);
           }

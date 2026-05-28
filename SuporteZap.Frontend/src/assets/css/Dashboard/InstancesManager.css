@@ -1,0 +1,117 @@
+/* Container Principal (Centralização total na tela) */
+.manager-container {
+  padding: 40px;
+  background-color: #0b1411;
+  min-height: 100vh;
+  color: #fff;
+  font-family: sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Card Central */
+.manager-card {
+  background-color: #12221c;
+  border: 1px solid #1c352b;
+  padding: 30px;
+  border-radius: 16px;
+  max-width: 450px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.manager-card h2 {
+  margin: 0 0 10px 0;
+  color: #10b981;
+}
+
+.manager-card p.subtitle {
+  color: #63806a;
+  font-size: 14px;
+  margin: 0 0 25px 0;
+}
+
+/* Grupo do Campo de Input */
+.input-group {
+  text-align: left;
+  margin-bottom: 20px;
+}
+
+.input-group label {
+  display: block;
+  color: #a3b899;
+  font-size: 12px;
+  margin-bottom: 6px;
+  font-weight: bold;
+}
+
+.input-group input {
+  width: 100%;
+  background-color: #0b1411;
+  border: 1px solid #1c352b;
+  border-radius: 8px;
+  padding: 12px;
+  color: #fff;
+  font-size: 14px;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s;
+}
+
+.input-group input:focus {
+  border-color: #10b981;
+}
+
+/* Botão de Ação Principal */
+.btn-submit {
+  width: 100%;
+  background-color: #10b981;
+  color: #050b08;
+  border: none;
+  border-radius: 8px;
+  padding: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background-color 0.2s, opacity 0.2s;
+  outline: none;
+}
+
+.btn-submit:hover:not(:disabled) {
+  background-color: #059669;
+}
+
+.btn-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Caixa de Mensagens de Status / Erro */
+.status-box {
+  font-size: 13px;
+  color: #10b981;
+  margin-top: 15px;
+  background-color: #0b1411;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #162620;
+  word-break: break-word;
+}
+
+/* Container do QR Code (Fundo branco para leitura do sensor) */
+.qrcode-box {
+  margin-top: 25px;
+  background-color: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  display: inline-block;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.qrcode-box img {
+  width: 240px;
+  height: 240px;
+  display: block;
+}

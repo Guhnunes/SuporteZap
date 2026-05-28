@@ -11,8 +11,8 @@ using SuporteZap.Infrastructure.Data;
 namespace SuporteZap.Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260521151713_MigradaComSucesso")]
-    partial class MigradaComSucesso
+    [Migration("20260527195050_AddLastSelectedInstanceToUser")]
+    partial class AddLastSelectedInstanceToUser
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -39,6 +39,9 @@ namespace SuporteZap.Infrastructure.Migrations
 
                     b.Property<bool>("IsAdmin")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("LastSelectedInstance")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("Name")
                         .IsRequired()

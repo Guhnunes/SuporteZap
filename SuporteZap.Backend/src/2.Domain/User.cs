@@ -9,7 +9,8 @@ namespace SuporteZap.Domain
         public bool IsActive { get; private set; } = true;
         public bool IsAdmin { get; private set; } = false;
         public DateTime CreatedAt { get; private set; }
-
+        public string? LastSelectedInstance { get; set; } = string.Empty;
+        
         // Construtor necessário para o EF Core
         private User() { }
 

@@ -1,136 +1,101 @@
+/* Layout Geral da Sidebar */
 .sidebar {
-  width: 340px;
-  min-width: 340px;
-  background-color: #0b1411; /* Verde/Preto bem escuro */
-  border-right: 1px solid #162620;
   display: flex;
   flex-direction: column;
+  background-color: #12221c;
+  border-right: 1px solid #1c352b;
+  width: 320px;
   height: 100vh;
-  padding: 20px 15px;
-  box-sizing: border-box;
 }
 
+/* Cabeçalho */
 .sidebar-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  padding: 20px;
+  border-bottom: 1px solid #1c352b;
 }
 
 .sidebar-header h2 {
-  color: #ffffff;
   margin: 0;
-  font-size: 22px;
-  font-weight: 700;
+  color: #10b981;
+  font-size: 20px;
 }
 
+.sidebar-header .header-options {
+  color: #a3b899;
+  cursor: pointer;
+  font-size: 18px;
+  transition: color 0.2s;
+}
+
+.sidebar-header .header-options:hover {
+  color: #10b981;
+}
+
+/* Caixa de Busca */
 .search-box {
-  background-color: #12221c;
-  border: 1px solid #1c352b;
-  border-radius: 10px;
-  padding: 12px;
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 20px;
+  background-color: #0b1411;
+  border: 1px solid #1c352b;
+  margin: 15px;
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+
+.search-box span {
+  color: #63806a;
 }
 
 .search-box input {
   background: transparent;
   border: none;
-  outline: none;
-  color: #ffffff;
+  color: #fff;
   width: 100%;
+  outline: none;
   font-size: 14px;
 }
 
-/* Status Horizontais */
-.status-container {
-  display: flex;
-  gap: 15px;
-  overflow-x: auto;
-  margin-bottom: 25px;
-  padding-bottom: 5px;
-}
-
-.status-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  min-width: 55px;
-}
-
-.status-avatar-wrapper {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2px;
-}
-
-.status-avatar-wrapper.active {
-  border: 2px solid #10b981; /* Borda verde neon do status ativo */
-}
-
-.status-avatar {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
-  background-color: #162620;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #10b981;
-  font-size: 20px;
-}
-
-.status-name {
-  color: #a3b899;
-  font-size: 12px;
-  max-width: 55px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Filtros rápidos */
-.filters-container {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 20px;
-  overflow-x: auto;
-}
-
-.filter-badge {
-  padding: 6px 14px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  background-color: #12221c;
-  color: #a3b899;
-  border: none;
-}
-
-.filter-badge.active {
-  background-color: #10b981;
-  color: #050b08;
+.search-box input::placeholder {
+  color: #63806a;
 }
 
 /* Lista de Conversas */
 .chats-list {
   flex: 1;
   overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+  padding: 0 12px;
 }
 
+/* Customização sutil do Scroll (Estilo WhatsApp Dark) */
+.chats-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chats-list::-webkit-scrollbar-thumb {
+  background-color: #1c352b;
+  border-radius: 3px;
+}
+
+/* Avisos Centrais */
+.chats-feedback-text {
+  text-align: center;
+  font-size: 14px;
+  margin-top: 20px;
+}
+
+.chats-feedback-text.loading {
+  color: #10b981;
+}
+
+.chats-feedback-text.empty {
+  color: #63806a;
+}
+
+/* Cartão de Conversa */
 .chat-card {
   display: flex;
   align-items: center;
@@ -138,33 +103,61 @@
   padding: 12px;
   border-radius: 12px;
   cursor: pointer;
+  margin-bottom: 4px;
   transition: background-color 0.2s;
 }
 
 .chat-card:hover {
-  background-color: #12221c;
+  background-color: #1c352b50;
 }
 
+.chat-card.active-chat {
+  background-color: #1c352b;
+}
+
+/* Avatar e Imagens */
+.chat-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  min-width: 44px;
+}
+
+.avatar-fallback {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: #1c352b;
+  border: 1px solid #10b98130;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  min-width: 44px;
+  color: #10b981;
+}
+
+/* Informações da conversa */
 .chat-info {
   flex: 1;
+  text-align: left;
+  overflow: hidden; /* Garante que textos longos respeitem o container */
 }
 
 .chat-info-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 4px;
 }
 
 .chat-name {
-  color: #ffffff;
+  color: #fff;
   font-weight: 600;
   font-size: 14px;
-}
-
-.chat-time {
-  color: #63806a;
-  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .chat-preview {
@@ -173,22 +166,222 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 200px;
+  max-width: 190px;
+  margin-top: 2px;
 }
 
-/* Botão Flutuante Inferior */
+/* Botão de Nova Conversa */
 .new-message-btn {
   background-color: #10b981;
   color: #050b08;
   border: none;
-  border-radius: 12px;
   padding: 14px;
-  font-weight: 700;
-  font-size: 14px;
+  font-weight: bold;
   cursor: pointer;
+  font-size: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin-top: 15px;
+  transition: background-color 0.2s;
+  outline: none;
+  margin: 15px;
+  border-radius: 8px;
+}
+
+.new-message-btn:hover {
+  background-color: #059669;
+}
+
+.new-message-btn span {
+  font-size: 18px;
+}
+
+/* Adicione estas classes dentro do seu arquivo Sidebar.css */
+
+.instance-info-container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  max-width: 240px; /* Evita que nomes gigantes empurrem o botão de três pontinhos */
+}
+
+.instance-title {
+  margin: 0;
+  color: #fff !important; /* Destaca o nome da instância em branco */
+  font-size: 18px;
+  font-weight: bold;
+  text-transform: capitalize; /* Deixa a primeira letra maiúscula automaticamente */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+.instance-status-dot {
+  color: #10b981; /* Verde neon */
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.btn-sidebar-switch {
+  width: 100%;
+  background-color: #1c352b;
+  color: #ef4444;
+  border: 1px solid #ef444430;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-weight: bold;
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.2s;
+  outline: none;
+}
+
+.btn-sidebar-switch:hover {
+  background-color: #ef4444;
+  color: #fff;
+  border-color: #ef4444;
+}
+
+/* Container do cabeçalho relativo para ancorar o menu */
+.sidebar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  border-bottom: 1px solid #1c352b;
+  position: relative; /* 👈 Importante para posicionar o menu */
+}
+
+/* O botão de 3 pontinhos redesenhado para parecer clicável */
+.header-options {
+  color: #a3b899;
+  cursor: pointer;
+  font-size: 20px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  transition: all 0.2s;
+  user-select: none;
+}
+
+.header-options:hover, .header-options.active {
+  color: #10b981;
+  background-color: #1c352b50;
+}
+
+/* 🔥 O MENU DROPDOWN FLUTUANTE */
+.dropdown-menu {
+  position: absolute;
+  top: 55px; /* Empurra para baixo dos 3 pontinhos */
+  right: 20px;
+  background-color: #12221c;
+  border: 1px solid #1c352b;
+  border-radius: 8px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  min-width: 150px;
+  overflow: hidden;
+  animation: fadeInDropdown 0.15s ease-out;
+}
+
+@keyframes fadeInDropdown {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Item clicável de dentro do menu */
+.dropdown-item {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: #ef4444; /* Vermelho padrão de "sair/desconectar" */
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: bold;
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background-color 0.2s;
+}
+
+.dropdown-item:hover {
+  background-color: #ef444415; /* Sutil fundo vermelho no hover */
+}
+
+/* Container das Pílulas de Filtro */
+.sidebar-filters {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start; /* Alinha tudo colado na esquerda */
+  gap: 8px; /* Controla o espaço real entre uma pílula e outra */
+  padding: 8px 16px 12px 16px;
+  background-color: #12221c;
+}
+
+/* O botão pílula padrão (Desativado) - Base Comum */
+.filter-badge {
+  background-color: #0b1411; 
+  color: #5d806a;            
+  border: none;
+  height: 32px;              
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex; /* 🟢 Trocar flex por inline-flex ajuda a não esticar */
+  align-items: center;
+  justify-content: center;
+  width: max-content;   /* 🟢 Força o botão a ter o tamanho estrito do texto */
+  flex-shrink: 0;       /* 🟢 Impede o CSS de tentar esmagar ou igualar os botões */
+  transition: all 0.2s ease-in-out;
+}
+
+/* 🧬 LARGURAS ASSIMÉTRICAS REAIS BASEADAS NO TEXTO */
+
+/* 1. Botão "Tudo" -> Ganha um padding menor para ficar bem enxuto */
+.filter-badge.filter-all {
+  padding: 0 12px;
+  border-radius: 16px;
+  width: 30%;
+  margin: 0 1%;
+}
+
+/* 2. Botão "Conversas" -> Margem interna maior para dar o formato oval longo */
+.filter-badge.filter-conversas {
+  padding: 0 16px; 
+  border-radius: 16px;
+  width: 30%;
+  margin: 0 1%;
+}
+
+/* 3. Botão "Grupos" -> Formato oval proporcional */
+.filter-badge.filter-grupos {
+  padding: 0 16px;
+  border-radius: 16px;
+  width: 30%;
+  margin: 0 1%;
+}
+
+/* Efeito ao passar o mouse por cima */
+.filter-badge:not(.active):hover {
+  background-color: #1c352b50;
+  color: #10b981;
+}
+
+/* Botão Ativo */
+.filter-badge.active {
+  background-color: #00a884; 
+  color: #111b21;            
+  /*font-weight: 600;*/ 
 }
